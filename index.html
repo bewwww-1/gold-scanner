@@ -23,6 +23,7 @@ main{padding-block:14px 40px}section[hidden]{display:none}
 aside{display:grid;gap:12px;align-content:start}.p{border:1px solid var(--ln);border-radius:10px;background:var(--pn);padding:12px 14px}
 #log{height:330px;overflow:hidden;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--hi);white-space:pre}
 #gate ul{list-style:none;margin:8px 0 0;padding:0}#gate li{padding:3px 0;font-size:15px}.ok{color:var(--hi)}.no{color:var(--bad)}
+#adj{margin-bottom:12px}#adj[hidden]{display:none}#adj p{margin:8px 0 0}.af{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.af label{display:grid;gap:4px;font-size:14px;color:var(--mut);flex:0 1 230px}.af input{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 10px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink)}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--ln);white-space:nowrap}th{font-size:14px;color:var(--mut);font-weight:500}
 td input{width:22px;height:22px;accent-color:var(--hi)}td label{display:flex;gap:10px;align-items:center;min-height:30px}
 dl{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0 0 16px}dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:26px;font-weight:700}
@@ -35,6 +36,7 @@ dl{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0 0 16px}dt{font-size:14px;c
 <main>
 <section id="v-scan">
  <ol id="st"><li><span class="m">ดึงแท่งเทียน</span><b id="s1">–</b></li><li><span class="m">ค่าที่คำนวณต่อวินาที</span><b id="s2">–</b></li><li><span class="m">สัญญาณตั้งแต่เปิดหน้า</span><b id="s3">0</b></li><li><span class="m">ผ่านทุกด่าน เปิดไม้จำลอง</span><b id="s4">0</b></li></ol>
+ <form id="adj" class="p"><h2>ปรับราคาให้ตรง KVB</h2><div class="af"><label for="kp">ราคา Bid ทองใน KVB ตอนนี้<input id="kp" inputmode="decimal" autocomplete="off" placeholder="เช่น 3605.20"></label><label for="ks">สเปรด KVB (USD)<input id="ks" inputmode="decimal" autocomplete="off"></label><button>ปรับราคา</button><button type="button" id="kz">ล้างค่า</button></div><p id="kx" class="m" role="status"></p></form>
  <div class="cmd"><div id="g"></div><aside><div class="p"><h2>Data Core</h2><div id="log" aria-hidden="true"></div></div><div class="p" id="gate"><h2>ด่านก่อนเปิดไม้</h2><div id="gt" class="m">รอข้อมูล</div></div></aside></div>
 </section>
 <section id="v-bots" hidden><h2>บอท 30 ตัว: 5 วิธี × 6 กรอบเวลา</h2><p id="bx" class="m"></p><div class="scroll"><table><thead><tr><th>เปิดใช้ / บอท</th><th>ไม้ย้อนหลัง</th><th>ชนะ</th><th>ผลรวม</th><th>ครึ่งหลัง</th><th>สัญญาณล่าสุด</th></tr></thead><tbody id="bt"></tbody></table></div>
@@ -77,20 +79,23 @@ function test(b,k,n,f,spr){const R=[],at=[];let p=null,last=null;
  const s=n>200?f(b,k,n-1):0;if(s)last={s,i:n-1};const sum=a=>a.reduce((x,y)=>x+y,0),mid=(201+n)/2;
  return{n:R.length,win:R.length?R.filter(r=>r>0).length/R.length:0,sum:sum(R),late:sum(R.filter((_,i)=>at[i]>=mid)),last}}
 /* ---------- feed ---------- */
+/* The price offset is shared with the lot page, which keeps it under gm15.* */
+const lot={get(k,d){try{return JSON.parse(localStorage.getItem('gm15.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gm15.'+k,JSON.stringify(v))}catch{}}};
+let off=0,spr=store.get('spr',.3);const shift=(x,d)=>({t:x.t,o:x.o+d,h:x.h+d,l:x.l+d,c:x.c+d});
 let SRC=null,ready=false,okAt=0,wsAt=0,err='',Q=null,busy=false,sigs=0,pass=0,trades=store.get('t',[]);
 const from=()=>Q?Q.symbol:SRC?SRC.name:'';
-const spread=()=>Q?Q.ask-Q.bid:.3,price=()=>TF[0].bars.at(-1).c,row=a=>({t:+a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4]});
+const spread=()=>Q?Q.ask-Q.bid:spr,price=()=>TF[0].bars.at(-1).c,row=a=>({t:+a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4]});
 function merge(t,n){const B=t.bars;if(!B.length||n.length>150){t.bars=n;return true}if(n[0].t>B.at(-1).t+t.d)return false;t.bars=B.filter(x=>x.t<n[0].t).concat(n).slice(-1200);return true}
 async function get(u){const a=new AbortController(),o=setTimeout(()=>a.abort(),15000);try{const r=await fetch(u,{signal:a.signal}),j=await r.json();if(!r.ok)throw Error(j.error||'ต่อราคาไม่ได้');return j}finally{clearTimeout(o)}}
 async function pull(force){if(busy||(!MT5&&ready&&!force&&Date.now()-wsAt<1e4))return;busy=true;
  try{
   if(MT5){let j=await get('/all?n='+(ready?3:1000));const chg=Q&&(Q.symbol!==j.symbol||Q.offset!==j.offset);if(ready&&(chg||TF.some(t=>j.bars[t.n][0][0]>t.bars.at(-1).t)))j=await get('/all?n=1000');TF.forEach(t=>merge(t,j.bars[t.n].map(row)));Q=j;okAt=Date.now()-j.age*1000}
-  else{if(!SRC){SRC=await GoldFeed.pick();SRC.conn(TF.map(t=>t.b),live)}const one=(t,n)=>SRC.hist(t.b,n);
+  else{if(!SRC){SRC=await GoldFeed.pick();if(lot.get('offSrc','PAXG · Binance')===SRC.name)off=lot.get('off',0);SRC.conn(TF.map(t=>t.b),live)}const one=async(t,n)=>(await SRC.hist(t.b,n)).map(x=>shift(x,off));
    await Promise.all(TF.map(async t=>{if(!merge(t,await one(t,ready?100:1000)))merge(t,await one(t,1000))}));okAt=Date.now()}
   err='';cycle()
  }catch(e){err=['TypeError','AbortError'].includes(e.name)?(MT5?'ตัวเชื่อม MT5 หยุดทำงาน ให้เปิด start.bat อีกครั้ง':'ต่อราคาไม่ได้ เช็กอินเทอร์เน็ต หรือเครือข่ายอาจบล็อกแหล่งราคา ระบบจะลองใหม่เอง'):e.message;console.error(e);head()}finally{busy=false}}
 let due=0;
-function live(i,x){const t=TF.find(t=>t.b===i);if(!ready||!t)return;const L=t.bars.at(-1);if(!(x.c>0)||x.t<L.t)return;
+function live(i,raw){const x=shift(raw,off);const t=TF.find(t=>t.b===i);if(!ready||!t)return;const L=t.bars.at(-1);if(!(x.c>0)||x.t<L.t)return;
  if(x.t>L.t+t.d)return pull(true);if(x.t===L.t)t.bars[t.bars.length-1]=x;else{t.bars.push(x);pull(true)}
  wsAt=okAt=Date.now();if(!due)due=setTimeout(()=>{due=0;err='';cycle()},250)}
 const stale=()=>!!err||Date.now()-okAt>12e4;
@@ -98,14 +103,16 @@ const stale=()=>!!err||Date.now()-okAt>12e4;
 function cycle(){const now=Date.now(),fresh=[];
  for(const t of TF){t.k=calc(t.bars);const L=t.bars.at(-1);t.li=t.bars.length-(L.t+t.d>now?2:1);const c=t.bars[t.li].t;
   if(c!==t.seen){const boot=!t.seen;t.seen=c;for(const b of BOT.filter(b=>TF[b.ti]===t)){b.r=test(t.bars,t.k,t.li+1,b.w[2],spread());const s=b.r.last;b.last=s&&{s:s.s,t:t.bars[s.i].t+t.d};if(s&&s.i===t.li&&!boot&&now-(c+t.d)<Math.max(6e4,t.d*.1))fresh.push(b)}bots()}}
- const first=!ready;ready=true;settle();
+ const first=!ready;ready=true;align();if(first)note();settle();
  if(first){const b=BOT.filter(b=>b.last).sort((a,b)=>b.last.t-a.last.t)[0];if(b)showGate(b,gates(b),'สัญญาณก่อนเปิดหน้านี้ ไม่เปิดไม้')}
  for(const b of fresh)if(!offs.includes(b.id)){sigs++;const g=gates(b),ok=g.every(x=>x[1]);if(ok){open(b);pass++}showGate(b,g,ok?'ผ่านครบ เปิดไม้จำลองแล้ว':'ไม่ผ่าน ไม่เปิดไม้');say(`${b.id} ${b.last.s>0?'BUY':'SELL'} ${ok?'PASS':'BLOCK'}`)}
  head();charts();hist()}
+// open paper trades remember the offset they were opened with, so a new offset moves them with the chart
+function align(){let ch=false;for(const x of trades)if(x.r==null&&x.src===from()&&(x.f||0)!==off){const d=off-(x.f||0);x.e+=d;x.sl+=d;x.tp+=d;x.f=off;ch=true}if(ch)store.set('t',trades)}
 function gates(b){const s=b.last.s,t=TF[b.ti],u=TF[Math.min(5,b.ti+1)],i=u.li,up=b.ti===5?u.k.e50[i]-u.k.e200[i]:u.k.e20[i]-u.k.e50[i],d=t.k.atr[t.li]*1.5;
  return[[`ตลาดเปิดและราคายังสด`,!shut(Date.now())&&!stale()],[b.ti===5?'เทรนด์ใหญ่ H4 ไปทางเดียวกัน':`กรอบใหญ่กว่า (${u.n}) ไปทางเดียวกัน`,Math.sign(up)===s],[`สเปรดไม่เกิน 10% ของ SL (${(100*spread()/d).toFixed(0)}%)`,spread()<=d*.1],[`ผลย้อนหลังเป็นบวก และมี 20 ไม้ขึ้นไป (${b.r.n} ไม้ ${sg(b.r.sum)} R)`,b.r.n>=20&&b.r.sum>0],['บอทนี้ไม่มีไม้ค้าง และเปิดรวมไม่ถึง 5 ไม้',trades.filter(x=>x.r==null&&x.src===from()).length<5&&!trades.some(x=>x.r==null&&x.src===from()&&x.b===b.id)]]}
 function showGate(b,g,m){$('gt').className='';$('gt').innerHTML=`<strong>${b.last.s>0?'▲ ซื้อ':'▼ ขาย'} ${b.name}</strong><div class="m">${tm(b.last.t)} · ${m}</div><ul>${g.map(([n,o])=>`<li><span class="${o?'ok':'no'}">${o?'✓':'✗'}</span> ${n}</li>`).join('')}</ul>`}
-function open(b){trades=store.get('t',trades);const id=b.id+b.last.t;if(trades.some(x=>x.id===id))return;const s=b.last.s,e=price(),d=TF[b.ti].k.atr[TF[b.ti].li]*1.5;trades.unshift({id,b:b.id,n:b.name,s,t:Date.now(),k:Date.now(),e,d,sl:e-s*d,tp:e+2*s*d,c:spread(),r:null,src:from()});store.set('t',trades)}
+function open(b){trades=store.get('t',trades);const id=b.id+b.last.t;if(trades.some(x=>x.id===id))return;const s=b.last.s,e=price(),d=TF[b.ti].k.atr[TF[b.ti].li]*1.5;trades.unshift({id,b:b.id,n:b.name,s,t:Date.now(),k:Date.now(),e,d,sl:e-s*d,tp:e+2*s*d,c:spread(),r:null,f:off,src:from()});store.set('t',trades)}
 function settle(){let ch=false;const now=Date.now(),src=from();for(const x of trades){if(x.r!=null||x.src!==src)continue;
   const t=TF.find(t=>t.bars[0].t<=x.k)||TF[5],hit=(h,l,o)=>{const a=x.s>0?l<=x.sl:h>=x.sl,z=x.s>0?h>=x.tp:l<=x.tp;if(!a&&!z)return false;const q=a?((o-x.sl)*x.s<0?o:x.sl):x.tp;x.r=(q-x.e)*x.s/x.d-x.c/x.d;x.x=now;return ch=true};
   let done=false;for(const b of t.bars)if(b.t>=x.t&&b.t+t.d>x.k&&hit(b.h,b.l,b.o)){done=true;break}
@@ -115,7 +122,7 @@ function settle(){let ch=false;const now=Date.now(),src=from();for(const x of tr
 let shown=null,rate=0,m0=0,t0=performance.now();
 function head(){const w=[];if(err)w.push(err);else if(ready&&stale()&&!shut(Date.now()))w.push('ราคาไม่ขยับตั้งแต่ '+tm(okAt)+' พักการเปิดไม้');if(ready&&shut(Date.now()))w.push('ตลาดทองปิด บอทจะไม่เปิดไม้');$('warn').textContent=w.join(' · ');
  if(!ready){$('stat').textContent=err?'ยังไม่ได้ราคา':'กำลังโหลดราคา…';return}
- const v=price();if(v!==shown){$('px').style.color=v>shown?'var(--hi)':v<shown?'#c9a2ff':'';$('px').textContent=(v>shown?'▲ ':v<shown?'▼ ':'')+p2(v);shown=v}$('stat').textContent=(Q?`MT5 ${Q.symbol} · สเปรด ${spread().toFixed(2)}`:`${Date.now()-wsAt<1e4?'เรียลไทม์':'ราคาทุก 3 วินาที'} ${SRC.name} · สเปรดสมมติ 0.30`);
+ const v=price();if(v!==shown){$('px').style.color=v>shown?'var(--hi)':v<shown?'#c9a2ff':'';$('px').textContent=(v>shown?'▲ ':v<shown?'▼ ':'')+p2(v);shown=v}$('stat').textContent=(Q?`MT5 ${Q.symbol} · สเปรด ${spread().toFixed(2)}`:`${Date.now()-wsAt<1e4?'เรียลไทม์':'ราคาทุก 3 วินาที'} ${SRC.name}${off?' · ปรับตาม KVB':''} · สเปรด ${spr.toFixed(2)}${spr===.3?' (สมมติ)':''}`);
  $('s1').textContent=TF.reduce((a,t)=>a+t.bars.length,0).toLocaleString()+' แท่ง';$('s2').textContent=Math.round(rate).toLocaleString();$('s3').textContent=sigs;$('s4').textContent=pass}
 let big=store.get('big',''),scan={t:0,j:0};
 $('g').innerHTML=TF.map((t,i)=>`<div class="c" id="c${i}"><div><b>${t.n}</b><span id="q${i}" class="m"></span><button data-b="${t.n}">ขยาย</button></div><svg id="v${i}" role="img" aria-label="กราฟทอง ${t.n}"></svg><p id="d${i}"></p></div>`).join('');
@@ -144,12 +151,22 @@ let hk='';function hist(){const src=from(),o=trades.filter(x=>x.r==null&&x.src==
  $('hx').textContent=!trades.length?'ยังไม่มีไม้จำลอง ไม้แรกจะเปิดเองเมื่อมีสัญญาณที่ผ่านครบทุกด่าน ต้องเปิดหน้านี้ทิ้งไว้':d.length<50?`ปิดแล้ว ${d.length} ไม้ ควรรอให้ถึงอย่างน้อย 50 ไม้ก่อนตัดสินว่าได้ผลไหม`:s>0?'ผลรวมเป็นบวกหลังหักสเปรด':'ผลรวมติดลบหลังหักสเปรด ยังไม่ควรใช้เงินจริง';$('htb').hidden=!trades.length;
  $('ht').innerHTML=trades.slice(0,300).map(x=>`<tr><td>${tm(x.t)}</td><td>${BOT.find(b=>b.id===x.b)?.name||'–'}</td><td>${x.s>0?'▲ ซื้อ':'▼ ขาย'}</td><td>${p2(+x.e)}</td><td>${p2(+x.sl)}</td><td>${p2(+x.tp)}</td><td>${x.r!=null?sg(+x.r,2)+' R':fl(x)==null?(ready?'พักไว้ (คนละแหล่งราคา)':'เปิดอยู่'):'เปิดอยู่ '+sg(fl(x),2)+' R'}</td></tr>`).join('')}
 $('exp').onclick=async()=>{const c='open,close,bot,side,entry,sl,tp,result_r\n'+trades.map(x=>[new Date(x.t).toISOString(),x.x?new Date(x.x).toISOString():'',x.b,x.s>0?'buy':'sell',x.e.toFixed(2),x.sl.toFixed(2),x.tp.toFixed(2),x.r==null?'':x.r.toFixed(3)].join(',')).join('\n');try{await navigator.clipboard.writeText(c);$('exp').textContent='คัดลอกแล้ว'}catch{$('exp').textContent='คัดลอกไม่ได้'}setTimeout(()=>$('exp').textContent='คัดลอกเป็น CSV',2000)};
+const val=i=>parseFloat($(i).value.replace(/[,\s]/g,''));
+function note(m){$('kx').textContent=m||(off?`เลื่อนราคา ${sg(off,2)} USD เมื่อ ${tm(lot.get('offAt',Date.now()))} ส่วนต่างเปลี่ยนได้ ควรปรับใหม่ทุกวันหรือเมื่อเห็นว่าไม่ตรง`:'ยังไม่ได้ปรับ กรอกราคาแล้วกดทันทีเพื่อให้ตรงที่สุด')}
+function setOff(v){const d=v-off;off=v;lot.set('off',v);lot.set('offSrc',SRC.name);lot.set('offAt',Date.now());TF.forEach(t=>t.bars=t.bars.map(x=>shift(x,d)));shown=null}
+const redo=()=>{TF.forEach(t=>t.seen=0);cycle()};
+$('ks').value=spr;$('adj').hidden=MT5;
+$('adj').onsubmit=e=>{e.preventDefault();if(!ready||stale())return note('ยังไม่มีราคาสด รอสักครู่แล้วลองใหม่');const p=$('kp').value.trim()?val('kp'):null,s=val('ks');
+ if(!(s>=0&&s<=10))return note('สเปรดต้องอยู่ระหว่าง 0 ถึง 10 USD');
+ if(p!==null&&!(Math.abs(p-(price()-off))<=(price()-off)*.03))return note(`ราคานี้ต่างจากราคาสด (${p2(price()-off)}) เกิน 3% ตรวจตัวเลขอีกครั้ง`);
+ spr=s;store.set('spr',s);if(p!==null)setOff(p-(price()-off));$('kp').value='';$('kp').blur();redo();note(p===null?'บันทึกสเปรดแล้ว':'')};
+$('kz').onclick=()=>{if(!ready)return;setOff(0);spr=.3;store.set('spr',spr);$('ks').value=spr;redo();note()};
 let arm=0;$('clr').onclick=()=>{if(Date.now()-arm<4000){trades=[];store.set('t',trades);hist();arm=0;$('clr').textContent='ล้างประวัติ'}else{arm=Date.now();$('clr').textContent='กดอีกครั้งเพื่อล้าง';setTimeout(()=>$('clr').textContent='ล้างประวัติ',4000)}};
 function route(){const v=['scan','bots','history'].includes(location.hash.slice(1))?location.hash.slice(1):'scan';['scan','bots','history'].forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);charts()}
 addEventListener('hashchange',route);addEventListener('storage',e=>{if(e.key==='gcmd.t'){trades=store.get('t',[]);hist()}});
 const ro=new ResizeObserver(()=>charts());ro.observe($('g'));
 hist();route();pull();setInterval(pull,MT5?500:3000);setInterval(step,130);
 setInterval(()=>{const n=performance.now();rate=(made-m0)/(n-t0)*1000;m0=made;t0=n;head()},2000);setInterval(clock,1000);
-window.C={calc,test,WAY,TF,BOT,gates,open,settle,cycle,shut,trades:()=>trades};
+window.C={calc,test,WAY,TF,BOT,gates,open,settle,cycle,raw:()=>price()-off,shut,trades:()=>trades};
 }
 </script></body></html>
