@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ศูนย์สแกนทอง 6 กรอบ</title>
+<meta name="claude:search" content="ศูนย์สแกนทองคำ 6 กรอบเวลา M1 ถึง H4 แสดงกราฟสด ค่าอินดิเคเตอร์ บอท 30 ตัว ด่านกรองสัญญาณ และประวัติไม้จำลอง พื้นดำ เขียว ม่วง Gold multi-timeframe scanner dashboard.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="สแกนทอง">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0a10;--pn:#13111b;--ln:#2d2a3a;--ink:#f1eff7;--mut:#aaa5ba;--up:#5fae2e;--dn:#a06ae0;--hi:#a5ee5f;--bad:#ff7d8e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+header,main,#warn{padding-inline:max(16px,1.5vw)}header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:12px;border-bottom:1px solid var(--ln)}
+h1{font-size:20px;margin:0}h2{font-size:18px;margin:0 0 8px}p{margin:0 0 10px;max-width:80ch}.m{color:var(--mut);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px}a{color:var(--hi)}nav a,button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--ink);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+nav a[aria-current]{background:var(--hi);color:#10180a;border-color:var(--hi)}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+#px{font-size:26px;font-weight:700;margin-left:auto}#warn{background:#4a1822;padding-block:10px;font-weight:500}#warn:empty{display:none}
+main{padding-block:14px 40px}section[hidden]{display:none}
+#st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;padding:0;list-style:none}#st li{border:1px solid var(--ln);border-radius:10px;background:var(--pn);padding:10px 14px}#st b{display:block;font-size:22px;line-height:1.3}#st li.on{border-color:var(--hi)}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
+.c{position:relative;border:1px solid var(--ln);border-radius:10px;background:var(--pn);overflow:hidden}.c.on{border-color:var(--hi)}.c.big{grid-column:1/-1}
+.c>div:first-child{display:flex;gap:10px;align-items:center;padding:4px 6px 0 12px;font-size:14px}.c b{font-size:16px;color:var(--hi)}.c button{margin-left:auto;border:0;padding:4px 8px;font-size:14px;color:var(--mut)}
+.c svg{display:block;width:100%;height:210px}.c.big svg{height:440px}.c text{font-size:13px;fill:var(--mut)}.c p{margin:0;padding:4px 12px 8px;font-size:13px;color:var(--mut)}
+aside{display:grid;gap:12px;align-content:start}.p{border:1px solid var(--ln);border-radius:10px;background:var(--pn);padding:12px 14px}
+#log{height:330px;overflow:hidden;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--hi);white-space:pre}
+#gate ul{list-style:none;margin:8px 0 0;padding:0}#gate li{padding:3px 0;font-size:15px}.ok{color:var(--hi)}.no{color:var(--bad)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--ln);white-space:nowrap}th{font-size:14px;color:var(--mut);font-weight:500}
+td input{width:22px;height:22px;accent-color:var(--hi)}td label{display:flex;gap:10px;align-items:center;min-height:30px}
+dl{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0 0 16px}dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:26px;font-weight:700}
+@media(max-width:1250px){#g{grid-template-columns:repeat(2,minmax(0,1fr))}.cmd{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:900px){.cmd{grid-template-columns:minmax(0,1fr)}#log{height:180px}#st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#g{grid-template-columns:minmax(0,1fr)}#px{margin-left:0}}
+</style></head><body>
+<header><h1>ศูนย์สแกนทอง</h1><nav><a href="#scan">สแกน 6 กรอบ</a><a href="#bots">บอท 30 ตัว</a><a href="#history">ไม้จำลอง</a><a href="gold-m15.html">คำนวณล็อต</a></nav><span id="stat" class="m">กำลังโหลดราคา…</span><span id="px"></span></header>
+<div id="warn" role="status"></div>
+<main>
+<section id="v-scan">
+ <ol id="st"><li><span class="m">ดึงแท่งเทียน</span><b id="s1">–</b></li><li><span class="m">ค่าที่คำนวณต่อวินาที</span><b id="s2">–</b></li><li><span class="m">สัญญาณตั้งแต่เปิดหน้า</span><b id="s3">0</b></li><li><span class="m">ผ่านทุกด่าน เปิดไม้จำลอง</span><b id="s4">0</b></li></ol>
+ <div class="cmd"><div id="g"></div><aside><div class="p"><h2>Data Core</h2><div id="log" aria-hidden="true"></div></div><div class="p" id="gate"><h2>ด่านก่อนเปิดไม้</h2><div id="gt" class="m">รอข้อมูล</div></div></aside></div>
+</section>
+<section id="v-bots" hidden><h2>บอท 30 ตัว: 5 วิธี × 6 กรอบเวลา</h2><p id="bx" class="m"></p><div class="scroll"><table><thead><tr><th>เปิดใช้ / บอท</th><th>ไม้ย้อนหลัง</th><th>ชนะ</th><th>ผลรวม</th><th>ครึ่งหลัง</th><th>สัญญาณล่าสุด</th></tr></thead><tbody id="bt"></tbody></table></div>
+<p class="m" style="margin-top:14px">SL 1.5 เท่าของ ATR, TP 2 เท่าของความเสี่ยง หักสเปรดแล้ว 1 R คือเงินที่ยอมเสียต่อไม้ เมื่อมีบอทถึง 30 ตัว บางตัวจะดูดีเพราะบังเอิญเสมอ ให้เชื่อผลไม้จำลองมากกว่าตารางนี้</p></section>
+<section id="v-history" hidden><h2>ประวัติไม้จำลอง</h2><dl id="hs"></dl><p id="hx" class="m"></p><div class="scroll"><table id="htb"><thead><tr><th>เปิดเมื่อ</th><th>บอท</th><th>ฝั่ง</th><th>เข้า</th><th>SL</th><th>TP</th><th>ผล</th></tr></thead><tbody id="ht"></tbody></table></div><p style="margin-top:16px"><button id="exp">คัดลอกเป็น CSV</button> <button id="clr">ล้างประวัติ</button></p></section>
+<p class="m" style="margin-top:20px">บอททำงานตามกฎอินดิเคเตอร์ ไม่ใช่โมเดล AI ไม่ส่งคำสั่งซื้อขายจริง และไม่รู้ข่าว ไม่ใช่คำแนะนำการลงทุน</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),p2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),sg=(n,d=1)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('gcmd.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gcmd.'+k,JSON.stringify(v))}catch{}}};
+const tm=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const MIN=6e4,TF=[['M1',1,'1m'],['M5',5,'5m'],['M15',15,'15m'],['M30',30,'30m'],['H1',60,'1h'],['H4',240,'4h']].map(([n,m,b])=>({n,d:m*MIN,b,bars:[],k:null,li:-1,seen:0}));
+const MT5=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
+/* ---------- indicators ---------- */
+let made=0;
+const ema=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map((v,i)=>e=i?v*k+e*(1-k):v)};
+const wild=(a,n)=>{let s=0;return a.map((v,i)=>{if(i<n){s+=v;return s/(i+1)}return s=(i===n?s/n:s)*(n-1)/n+v/n})};
+function calc(b){const c=b.map(x=>x.c),e20=ema(c,20),e50=ema(c,50),e200=ema(c,200),f=ema(c,12),z=ema(c,26),macd=c.map((_,i)=>f[i]-z[i]),s=ema(macd,9),hist=macd.map((v,i)=>v-s[i]);
+ const d=c.map((v,i)=>i?v-c[i-1]:0),g=wild(d.map(v=>Math.max(v,0)),14),l=wild(d.map(v=>Math.max(-v,0)),14),rsi=g.map((v,i)=>v+l[i]?100*v/(v+l[i]):50);
+ const atr=wild(b.map((x,i)=>i?Math.max(x.h-x.l,Math.abs(x.h-c[i-1]),Math.abs(x.l-c[i-1])):x.h-x.l),14),pd=[],md=[];
+ b.forEach((x,i)=>{const u=i?x.h-b[i-1].h:0,w=i?b[i-1].l-x.l:0;pd.push(u>w&&u>0?u:0);md.push(w>u&&w>0?w:0)});
+ const P=wild(pd,14),M=wild(md,14),adx=wild(P.map((v,i)=>v+M[i]?100*Math.abs(v-M[i])/(v+M[i]):0),14);made+=8*b.length;return{e20,e50,e200,macd,hist,rsi,atr,adx}}
+const nyF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hourCycle:'h23'}),cc=new Map;
+const shut=t=>{const q=Math.floor(t/36e5);if(!cc.has(q)){const p=nyF.formatToParts(t),d=p.find(x=>x.type==='weekday').value,h=+p.find(x=>x.type==='hour').value;cc.set(q,d==='Sat'||(d==='Fri'&&h>=17)||(d==='Sun'&&h<18)||h===17)}return cc.get(q)};
+/* ---------- bots: each returns +1 buy, -1 sell, 0 on a closed bar ---------- */
+const WAY=[
+ ['ตามเทรนด์','EMA 20 ตัด EMA 50 ฝั่งเดียวกับ EMA 200',(b,k,i)=>{const a=Math.sign(k.e20[i]-k.e50[i]);return a&&a!==Math.sign(k.e20[i-1]-k.e50[i-1])&&a===Math.sign(b[i].c-k.e200[i])?a:0}],
+ ['ย่อแล้วไปต่อ','ราคาย่อแตะ EMA 20 แล้วกลับตามเทรนด์',(b,k,i)=>{const a=Math.sign(k.e50[i]-k.e200[i]),x=b[i],y=b[i-1];return a>0&&k.e20[i]>k.e50[i]&&y.c<=k.e20[i-1]&&x.c>k.e20[i]?1:a<0&&k.e20[i]<k.e50[i]&&y.c>=k.e20[i-1]&&x.c<k.e20[i]?-1:0}],
+ ['เบรกกรอบ','ปิดทะลุจุดสูงหรือต่ำสุด 20 แท่ง',(b,k,i)=>{const f=j=>{let h=-1/0,l=1/0;for(let q=j-20;q<j;q++){h=Math.max(h,b[q].h);l=Math.min(l,b[q].l)}return b[j].c>h?1:b[j].c<l?-1:0},a=f(i);return a&&a!==f(i-1)?a:0}],
+ ['กลับตัว','RSI หลุดออกจากเขต 30 หรือ 70',(b,k,i)=>k.rsi[i-1]<30&&k.rsi[i]>=30?1:k.rsi[i-1]>70&&k.rsi[i]<=70?-1:0],
+ ['โมเมนตัม','MACD ตัดเส้น signal ฝั่งเดียวกับ EMA 200',(b,k,i)=>{const a=Math.sign(k.hist[i]);return a&&a!==Math.sign(k.hist[i-1])&&a===Math.sign(b[i].c-k.e200[i])?a:0}]];
+const BOT=TF.flatMap((t,ti)=>WAY.map((w,wi)=>({id:t.n+'-'+(wi+1),ti,w,name:w[0]+' '+t.n,r:null,last:null})));
+let offs=store.get('off',[]);
+function test(b,k,n,f,spr){const R=[],at=[];let p=null,last=null;
+ for(let i=201;i<n;i++){const x=b[i],s=f(b,k,i-1);if(s)last={s,i:i-1};
+  if(!p&&s&&!shut(x.t)){const d=k.atr[i-1]*1.5;if(d>0)p={s,e:x.o,d,sl:x.o-s*d,tp:x.o+2*s*d,i}}
+  if(p){const hs=p.s>0?x.l<=p.sl:x.h>=p.sl,ht=p.s>0?x.h>=p.tp:x.l<=p.tp;if(hs||ht){let r=hs?-1:2;if(hs&&i>p.i&&(x.o-p.sl)*p.s<0)r=(x.o-p.e)*p.s/p.d;R.push(r-spr/p.d);at.push(p.i);p=null}}}
+ const s=n>200?f(b,k,n-1):0;if(s)last={s,i:n-1};const sum=a=>a.reduce((x,y)=>x+y,0),mid=(201+n)/2;
+ return{n:R.length,win:R.length?R.filter(r=>r>0).length/R.length:0,sum:sum(R),late:sum(R.filter((_,i)=>at[i]>=mid)),last}}
+/* ---------- feed ---------- */
+let ready=false,okAt=0,wsAt=0,err='',Q=null,busy=false,sigs=0,pass=0,trades=store.get('t',[]);
+const spread=()=>Q?Q.ask-Q.bid:.3,price=()=>TF[0].bars.at(-1).c,row=a=>({t:+a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4]});
+function merge(t,n){const B=t.bars;if(!B.length||n.length>150){t.bars=n;return true}if(n[0].t>B.at(-1).t+t.d)return false;t.bars=B.filter(x=>x.t<n[0].t).concat(n).slice(-1200);return true}
+async function get(u){const a=new AbortController(),o=setTimeout(()=>a.abort(),15000);try{const r=await fetch(u,{signal:a.signal}),j=await r.json();if(!r.ok)throw Error(j.error||'ต่อราคาไม่ได้');return j}finally{clearTimeout(o)}}
+async function pull(force){if(busy||(!MT5&&ready&&!force&&Date.now()-wsAt<1e4))return;busy=true;
+ try{
+  if(MT5){let j=await get('/all?n='+(ready?3:1000));const chg=Q&&(Q.symbol!==j.symbol||Q.offset!==j.offset);if(ready&&(chg||TF.some(t=>j.bars[t.n][0][0]>t.bars.at(-1).t)))j=await get('/all?n=1000');TF.forEach(t=>merge(t,j.bars[t.n].map(row)));Q=j;okAt=Date.now()-j.age*1000}
+  else{const one=async(t,n)=>(await get(`https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${t.b}&limit=${n}`)).map(row);
+   await Promise.all(TF.map(async t=>{if(!merge(t,await one(t,ready?100:1000)))merge(t,await one(t,1000))}));okAt=Date.now()}
+  err='';cycle()
+ }catch(e){err=['TypeError','AbortError'].includes(e.name)?(MT5?'ตัวเชื่อม MT5 หยุดทำงาน ให้เปิด start.bat อีกครั้ง':'ต่อราคาไม่ได้ เช็กอินเทอร์เน็ต หรือเครือข่ายอาจบล็อก Binance ระบบจะลองใหม่เอง'):e.message;console.error(e);head()}finally{busy=false}}
+let wait=1000,due=0;
+function stream(){let w;try{w=new WebSocket('wss://data-stream.binance.vision/stream?streams='+TF.map(t=>'paxgusdt@kline_'+t.b).join('/'))}catch{return}
+ w.onmessage=e=>{let k;try{k=JSON.parse(e.data).data.k}catch{return}const t=TF.find(t=>t.b===k?.i);if(!ready||!t)return;const x=row([k.t,k.o,k.h,k.l,k.c]),L=t.bars.at(-1);if(!(x.c>0)||x.t<L.t)return;
+  if(x.t>L.t+t.d)return pull(true);if(x.t===L.t)t.bars[t.bars.length-1]=x;else{t.bars.push(x);pull(true)}
+  wsAt=okAt=Date.now();wait=1000;if(!due)due=setTimeout(()=>{due=0;err='';cycle()},400)};
+ w.onclose=()=>{wsAt=0;setTimeout(stream,wait);wait=Math.min(wait*2,6e4)}}
+const stale=()=>!!err||Date.now()-okAt>12e4;
+/* ---------- one scan ---------- */
+function cycle(){const now=Date.now(),fresh=[];
+ for(const t of TF){t.k=calc(t.bars);const L=t.bars.at(-1);t.li=t.bars.length-(L.t+t.d>now?2:1);const c=t.bars[t.li].t;
+  if(c!==t.seen){const boot=!t.seen;t.seen=c;for(const b of BOT.filter(b=>TF[b.ti]===t)){b.r=test(t.bars,t.k,t.li+1,b.w[2],spread());const s=b.r.last;b.last=s&&{s:s.s,t:t.bars[s.i].t+t.d};if(s&&s.i===t.li&&!boot&&now-(c+t.d)<Math.max(6e4,t.d*.1))fresh.push(b)}bots()}}
+ const first=!ready;ready=true;settle();
+ if(first){const b=BOT.filter(b=>b.last).sort((a,b)=>b.last.t-a.last.t)[0];if(b)showGate(b,gates(b),'สัญญาณก่อนเปิดหน้านี้ ไม่เปิดไม้')}
+ for(const b of fresh)if(!offs.includes(b.id)){sigs++;const g=gates(b),ok=g.every(x=>x[1]);if(ok){open(b);pass++}showGate(b,g,ok?'ผ่านครบ เปิดไม้จำลองแล้ว':'ไม่ผ่าน ไม่เปิดไม้');say(`${b.id} ${b.last.s>0?'BUY':'SELL'} ${ok?'PASS':'BLOCK'}`)}
+ head();charts();hist()}
+function gates(b){const s=b.last.s,t=TF[b.ti],u=TF[Math.min(5,b.ti+1)],i=u.li,up=b.ti===5?u.k.e50[i]-u.k.e200[i]:u.k.e20[i]-u.k.e50[i],d=t.k.atr[t.li]*1.5;
+ return[[`ตลาดเปิดและราคายังสด`,!shut(Date.now())&&!stale()],[b.ti===5?'เทรนด์ใหญ่ H4 ไปทางเดียวกัน':`กรอบใหญ่กว่า (${u.n}) ไปทางเดียวกัน`,Math.sign(up)===s],[`สเปรดไม่เกิน 10% ของ SL (${(100*spread()/d).toFixed(0)}%)`,spread()<=d*.1],[`ผลย้อนหลังเป็นบวก และมี 20 ไม้ขึ้นไป (${b.r.n} ไม้ ${sg(b.r.sum)} R)`,b.r.n>=20&&b.r.sum>0],['บอทนี้ไม่มีไม้ค้าง และเปิดรวมไม่ถึง 5 ไม้',trades.filter(x=>x.r==null).length<5&&!trades.some(x=>x.r==null&&x.b===b.id)]]}
+function showGate(b,g,m){$('gt').className='';$('gt').innerHTML=`<strong>${b.last.s>0?'▲ ซื้อ':'▼ ขาย'} ${b.name}</strong><div class="m">${tm(b.last.t)} · ${m}</div><ul>${g.map(([n,o])=>`<li><span class="${o?'ok':'no'}">${o?'✓':'✗'}</span> ${n}</li>`).join('')}</ul>`}
+function open(b){trades=store.get('t',trades);const id=b.id+b.last.t;if(trades.some(x=>x.id===id))return;const s=b.last.s,e=price(),d=TF[b.ti].k.atr[TF[b.ti].li]*1.5;trades.unshift({id,b:b.id,n:b.name,s,t:Date.now(),k:Date.now(),e,d,sl:e-s*d,tp:e+2*s*d,c:spread(),r:null,src:Q?Q.symbol:'PAXG'});store.set('t',trades)}
+function settle(){let ch=false;const now=Date.now(),src=Q?Q.symbol:'PAXG';for(const x of trades){if(x.r!=null||x.src!==src)continue;
+  const t=TF.find(t=>t.bars[0].t<=x.k)||TF[5],hit=(h,l,o)=>{const a=x.s>0?l<=x.sl:h>=x.sl,z=x.s>0?h>=x.tp:l<=x.tp;if(!a&&!z)return false;const q=a?((o-x.sl)*x.s<0?o:x.sl):x.tp;x.r=(q-x.e)*x.s/x.d-x.c/x.d;x.x=now;return ch=true};
+  let done=false;for(const b of t.bars)if(b.t>=x.t&&b.t+t.d>x.k&&hit(b.h,b.l,b.o)){done=true;break}
+  if(!done&&!stale()&&!hit(price(),price(),price()))x.k=now}
+ if(ch)store.set('t',trades)}
+/* ---------- view ---------- */
+let rate=0,m0=0,t0=performance.now();
+function head(){const w=[];if(err)w.push(err);else if(ready&&stale()&&!shut(Date.now()))w.push('ราคาไม่ขยับตั้งแต่ '+tm(okAt)+' พักการเปิดไม้');if(ready&&shut(Date.now()))w.push('ตลาดทองปิด บอทจะไม่เปิดไม้');$('warn').textContent=w.join(' · ');
+ if(!ready){$('stat').textContent=err?'ยังไม่ได้ราคา':'กำลังโหลดราคา…';return}
+ $('px').textContent=p2(price());$('stat').textContent=(Q?`MT5 ${Q.symbol} · สเปรด ${spread().toFixed(2)}`:`${Date.now()-wsAt<1e4?'เรียลไทม์':'ราคาสด'} PAXG · สเปรดสมมติ 0.30`);
+ $('s1').textContent=TF.reduce((a,t)=>a+t.bars.length,0).toLocaleString()+' แท่ง';$('s2').textContent=Math.round(rate).toLocaleString();$('s3').textContent=sigs;$('s4').textContent=pass}
+let big=store.get('big',''),scan={t:0,j:0};
+$('g').innerHTML=TF.map((t,i)=>`<div class="c" id="c${i}"><div><b>${t.n}</b><span id="q${i}" class="m"></span><button data-b="${t.n}">ขยาย</button></div><svg id="v${i}" role="img" aria-label="กราฟทอง ${t.n}"></svg><p id="d${i}"></p></div>`).join('');
+const sizes=()=>TF.forEach((t,i)=>{const o=t.n===big;$('c'+i).classList.toggle('big',o);$('c'+i).querySelector('button').textContent=o?'ย่อ':'ขยาย'});sizes();
+$('g').onclick=e=>{const b=e.target.dataset.b;if(b){big=big===b?'':b;store.set('big',big);sizes();charts()}};
+function charts(){if(!ready||$('v-scan').hidden)return;TF.forEach((t,ix)=>{const el=$('v'+ix),W=el.clientWidth,H=el.clientHeight;if(!W)return;const N=t.n===big?140:56,a=Math.max(0,t.bars.length-N),V=t.bars.slice(a),pw=W-62,st=pw/N,X=i=>(i-a+.5)*st;
+  let lo=Math.min(...V.map(x=>x.l)),hi=Math.max(...V.map(x=>x.h));const pd=(hi-lo)*.07||1;lo-=pd;hi+=pd;const Y=v=>(hi-v)/(hi-lo)*(H-10)+5,last=V.at(-1).c;let o='';
+  for(const f of[.12,.5,.88]){const y=5+f*(H-10),v=hi-f*(hi-lo);o+=`<path d="M0 ${y}H${pw}" stroke="var(--ln)"/>`;if(Math.abs(y-Y(last))>17)o+=`<text x="${pw+6}" y="${y+4}">${v.toFixed(1)}</text>`}
+  const bw=Math.max(1.5,Math.min(9,st-2));V.forEach((b,q)=>{const x=X(a+q),c=b.c>=b.o?'var(--up)':'var(--dn)';o+=`<path d="M${x} ${Y(b.h)}V${Y(b.l)}" stroke="${c}"/><rect x="${x-bw/2}" y="${Y(Math.max(b.o,b.c))}" width="${bw}" height="${Math.max(1,Math.abs(Y(b.o)-Y(b.c)))}" fill="${c}"/>`});
+  const E=V.map((_,q)=>`${q?'L':'M'}${X(a+q).toFixed(1)} ${Math.max(0,Math.min(H,Y(t.k.e50[a+q]))).toFixed(1)}`).join('');o+=`<path d="${E}" fill="none" stroke="var(--mut)" stroke-width="1.5"/>`;
+  o+=`<path d="M0 ${Y(last)}H${pw}" stroke="var(--hi)" stroke-dasharray="3 4"/><rect x="${pw+2}" y="${Y(last)-10}" width="58" height="20" rx="3" fill="var(--hi)"/><text x="${pw+5}" y="${Y(last)+4.5}" style="fill:#10180a;font-weight:600">${last.toFixed(1)}</text><g class="r" fill="none" stroke="var(--hi)" stroke-width="2"></g>`;
+  el.innerHTML=o;t.geo={a,X,Y,H,N:V.length};const k=t.k,z=t.bars.length-1;$('d'+ix).textContent=`RSI ${k.rsi[z].toFixed(0)} · ADX ${k.adx[z].toFixed(0)} · ATR ${k.atr[z].toFixed(2)} · MACD ${sg(k.macd[z],2)}`});clock()}
+function clock(){const n=Date.now();TF.forEach((t,i)=>{const L=t.bars.at(-1);if(!L)return;const s=Math.ceil((L.t+t.d-n)/1000),z=v=>String(v).padStart(2,'0');$('q'+i).textContent=s>0?'ปิดใน '+(s>=3600?Math.floor(s/3600)+':':'')+z(Math.floor(s/60)%60)+':'+z(s%60):'รอแท่งใหม่'})}
+const lines=[],say=s=>{const d=new Date;lines.push(d.toLocaleTimeString('en-GB')+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+s);if(lines.length>40)lines.shift();const h=$('log').clientHeight;$('log').textContent=lines.slice(-Math.max(5,Math.floor(h/19.5))).join('\n')};
+/* The scanner walks real bars: each stop prints that bar's own indicator values. */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function step(){if(!ready||document.hidden||$('v-scan').hidden)return;const t=TF[scan.t],g=t.geo;if(!g)return;const i=Math.min(t.bars.length-1,g.a+scan.j),k=t.k,F=[['RSI',k.rsi,1],['ADX',k.adx,1],['ATR',k.atr,2],['MACD',k.macd,2],['EMA20',k.e20,1],['EMA50',k.e50,1]][scan.j%6],b=t.bars[i];
+ say(`${t.n.padEnd(3)} ${new Date(b.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} ${F[0].padEnd(5)} ${F[1][i].toFixed(F[2])}`);
+ if(!calm.matches){document.querySelectorAll('.r').forEach(e=>e.innerHTML='');const r=$('v'+scan.t).querySelector('.r'),x=g.X(i),y=g.Y(b.c);if(r)r.innerHTML=`<path d="M${x} 0V${g.H}" stroke-width="1" opacity=".6"/><circle cx="${x}" cy="${y}" r="9"/><path d="M${x-14} ${y}h8M${x+6} ${y}h8"/>`;TF.forEach((_,q)=>$('c'+q).classList.toggle('on',q===scan.t))}
+ scan.j+=5;if(scan.j>=g.N)scan={t:(scan.t+1)%6,j:0}}
+function bots(){const L=BOT.filter(b=>b.r).sort((a,b)=>b.r.sum-a.r.sum),good=L.filter(b=>b.r.n>=20&&b.r.sum>0).length;$('bx').textContent=`ทดสอบย้อนหลังกรอบละ ${TF[0].bars.length} แท่ง มี ${good} จาก ${L.length} ตัวที่ได้กำไรและมีไม้มากพอ เฉพาะตัวเหล่านี้ที่ผ่านด่านผลย้อนหลังได้`;
+ $('bt').innerHTML=L.map(b=>`<tr><td><label title="${b.w[1]}"><input type="checkbox" id="b-${b.id}" data-i="${b.id}" ${offs.includes(b.id)?'':'checked'}><span>${b.name}<br><span class="m">${b.w[1]}</span></span></label></td><td>${b.r.n}</td><td>${(b.r.win*100).toFixed(0)}%</td><td>${sg(b.r.sum)} R</td><td>${sg(b.r.late)} R</td><td>${b.last?(b.last.s>0?'▲ ซื้อ ':'▼ ขาย ')+tm(b.last.t):'–'}</td></tr>`).join('')}
+$('bt').onchange=e=>{const i=e.target.dataset.i;offs=e.target.checked?offs.filter(x=>x!==i):[...offs,i];store.set('off',offs)};
+let hk='';function hist(){const src=Q?Q.symbol:'PAXG',o=trades.filter(x=>x.r==null),d=trades.filter(x=>x.r!=null),s=d.reduce((a,x)=>a+x.r,0),fl=x=>x.src===src&&ready?((price()-x.e)*x.s-x.c)/x.d:null,key=JSON.stringify([trades.map(x=>[x.id,x.r]),o.length&&price()]);if(key===hk)return;hk=key;
+ $('hs').innerHTML=[['เปิดอยู่',o.length],['ปิดแล้ว',d.length],['ชนะ',d.length?(d.filter(x=>x.r>0).length/d.length*100).toFixed(0)+'%':'–'],['ผลรวม',d.length?sg(s)+' R':'–']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+ $('hx').textContent=!trades.length?'ยังไม่มีไม้จำลอง ไม้แรกจะเปิดเองเมื่อมีสัญญาณที่ผ่านครบทุกด่าน ต้องเปิดหน้านี้ทิ้งไว้':d.length<50?`ปิดแล้ว ${d.length} ไม้ ควรรอให้ถึงอย่างน้อย 50 ไม้ก่อนตัดสินว่าได้ผลไหม`:s>0?'ผลรวมเป็นบวกหลังหักสเปรด':'ผลรวมติดลบหลังหักสเปรด ยังไม่ควรใช้เงินจริง';$('htb').hidden=!trades.length;
+ $('ht').innerHTML=trades.slice(0,300).map(x=>`<tr><td>${tm(x.t)}</td><td>${BOT.find(b=>b.id===x.b)?.name||'–'}</td><td>${x.s>0?'▲ ซื้อ':'▼ ขาย'}</td><td>${p2(+x.e)}</td><td>${p2(+x.sl)}</td><td>${p2(+x.tp)}</td><td>${x.r!=null?sg(+x.r,2)+' R':fl(x)==null?'เปิดอยู่':'เปิดอยู่ '+sg(fl(x),2)+' R'}</td></tr>`).join('')}
+$('exp').onclick=async()=>{const c='open,close,bot,side,entry,sl,tp,result_r\n'+trades.map(x=>[new Date(x.t).toISOString(),x.x?new Date(x.x).toISOString():'',x.b,x.s>0?'buy':'sell',x.e.toFixed(2),x.sl.toFixed(2),x.tp.toFixed(2),x.r==null?'':x.r.toFixed(3)].join(',')).join('\n');try{await navigator.clipboard.writeText(c);$('exp').textContent='คัดลอกแล้ว'}catch{$('exp').textContent='คัดลอกไม่ได้'}setTimeout(()=>$('exp').textContent='คัดลอกเป็น CSV',2000)};
+let arm=0;$('clr').onclick=()=>{if(Date.now()-arm<4000){trades=[];store.set('t',trades);hist();arm=0;$('clr').textContent='ล้างประวัติ'}else{arm=Date.now();$('clr').textContent='กดอีกครั้งเพื่อล้าง';setTimeout(()=>$('clr').textContent='ล้างประวัติ',4000)}};
+function route(){const v=['scan','bots','history'].includes(location.hash.slice(1))?location.hash.slice(1):'scan';['scan','bots','history'].forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);charts()}
+addEventListener('hashchange',route);addEventListener('storage',e=>{if(e.key==='gcmd.t'){trades=store.get('t',[]);hist()}});
+const ro=new ResizeObserver(()=>charts());ro.observe($('g'));
+hist();route();pull();if(!MT5)stream();setInterval(pull,MT5?500:5000);setInterval(step,130);
+setInterval(()=>{const n=performance.now();rate=(made-m0)/(n-t0)*1000;m0=made;t0=n;head()},2000);setInterval(clock,1000);
+window.C={calc,test,WAY,TF,BOT,gates,open,settle,cycle,shut,trades:()=>trades};
+}
+</script></body></html>
