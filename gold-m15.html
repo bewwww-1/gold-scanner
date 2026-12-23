@@ -72,13 +72,14 @@ td input{width:110px}td button{min-height:44px;padding:6px 12px}
  <p id="je" class="m">ยังไม่มีรายการ กรอกแผนในช่องคำนวณล็อต แล้วกด "บันทึกไม้นี้" ข้อมูลเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
 </section>
 <section class="band"><div class="two">
- <div id="adj"><h2>ปรับราคาให้ตรงโบรกเกอร์</h2><p>ราคาสดมาจากเหรียญทอง PAXG บน Binance ซึ่งอิงทอง 1 ออนซ์ แต่ต่างจาก XAUUSD ของโบรกเกอร์ได้ ใส่ราคาที่เห็นใน MT4/MT5 ตอนนี้ แล้วระบบจะเลื่อนกราฟทั้งหมดให้</p>
+ <div id="adj"><h2>ปรับราคาให้ตรงโบรกเกอร์</h2><p>ราคาสดมาจากสัญญาหรือเหรียญที่อิงทอง 1 ออนซ์ (ดูชื่อแหล่งมุมบน) ซึ่งต่างจาก XAUUSD ของโบรกเกอร์ได้ ใส่ราคาที่เห็นใน MT4/MT5 ตอนนี้ แล้วระบบจะเลื่อนกราฟทั้งหมดให้</p>
  <div class="row"><input id="bp" type="number" step="any" aria-label="ราคาโบรกเกอร์ตอนนี้" placeholder="ราคาโบรกเกอร์" style="width:180px"><button id="ob">ปรับ</button><button id="oz">ล้างค่า</button></div><p id="ox" class="m"></p></div>
  <div><h2>ใช้ข้อมูลจาก MT5</h2><p>ใน MT5 เปิด View › Symbols › Bars เลือก XAUUSD M15 แล้ว Export เป็น CSV จากนั้นนำมาเปิดที่นี่ ต้องมีอย่างน้อย 300 แท่ง</p>
  <div class="row"><label class="file" style="color:inherit;font-size:16px">เปิดไฟล์ CSV<input id="csv" type="file" accept=".csv,.txt"></label><button id="live">กลับไปใช้ราคาสด</button></div></div>
 </div><p class="m" style="margin-top:28px">สัญญาณมาจากกฎอินดิเคเตอร์ 5 ข้อที่แสดงด้านบน ไม่ใช่การทำนายของโมเดล AI และไม่ใช่คำแนะนำการลงทุน ระบบไม่รู้ข่าว ควรเลี่ยงเข้าไม้ก่อนและหลังข่าว CPI, NFP และ FOMC</p></section>
 </main>
 <div id="toast" role="status" hidden></div>
+<script src="feed.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),M15=9e5,H1=36e5;
@@ -135,22 +136,17 @@ function lots(o){const d=(o.en-o.sl)*o.side,money=o.bal*o.risk/100;if(!(o.bal>0&
 let raw=[],bars=[],K=null,src='',off=store.get('off',0),okAt=0,view=store.get('view',innerWidth<700?60:120),pan=0,sound=false,lastSig=null,busy=false,gen=0;
 function sim(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,N=()=>R()+R()+R()+R()-2,o=[];let p=4000,dr=0,t=Math.floor(Date.now()/M15)*M15-1499*M15;
  for(let i=0;i<1500;i++,t+=M15){if(i%70===0)dr=N()*1.1;const op=p,c=p+dr+N()*5;o.push({t,o:op,c,h:Math.max(op,c)+R()*3,l:Math.min(op,c)-R()*3});p=c}return o}
-const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
-async function get(q){let e;for(const h of HOSTS){const a=new AbortController(),t=setTimeout(()=>a.abort(),8000);try{const r=await fetch(h+'/api/v3/klines?symbol=PAXGUSDT&interval=15m&'+q,{signal:a.signal});if(!r.ok)throw Error(r.status);return(await r.json()).map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}))}catch(x){e=x}finally{clearTimeout(t)}}throw e}
-async function full(){let a=await get('limit=1000');for(let i=0;i<2&&a.length;i++){const m=await get('limit=1000&endTime='+(a[0].t-1));if(!m.length)break;a=m.concat(a)}return a}
+let SRC=null;const full=()=>SRC.hist('15m',3000);
 async function tick(force){if(MT5)return mtick();if(busy||src==='csv'||(force!==true&&src==='live'&&Date.now()-wsAt<1e4))return;busy=true;const g=gen;
- try{let n;if(src==='live'){const a=await get('limit=100');n=a[0].t<=raw.at(-1).t?raw.filter(x=>x.t<a[0].t).concat(a):await full()}else n=await full();
+ try{if(!SRC){SRC=await GoldFeed.pick();if(store.get('offSrc','PAXG · Binance')!==SRC.name)off=0;SRC.conn(['15m'],live)}let n;if(src==='live'){const a=await SRC.hist('15m',100);n=a[0].t<=raw.at(-1).t?raw.filter(x=>x.t<a[0].t).concat(a):await full()}else n=await full();
   if(g===gen){raw=n;src='live';okAt=Date.now();update()}}
  catch{if(g===gen){if(!raw.length){raw=sim();src='sim'}update()}}finally{busy=false}}
 /* live stream: pushes the forming candle; tick() above stays as the fallback when it is silent */
-let wsAt=0,wsWait=1000,wsT=0;
-function stream(){let w;try{w=new WebSocket('wss://data-stream.binance.vision/ws/paxgusdt@kline_15m')}catch{return}
- w.onmessage=e=>{let k;try{k=JSON.parse(e.data).k}catch{return}if(!k||src!=='live'||!raw.length)return;
-  const x={t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c},L=raw.at(-1);if(!(x.c>0)||x.t<L.t)return;
-  if(x.t>L.t+M15)return tick(true);
-  if(x.t===L.t)raw[raw.length-1]=x;else{raw.push(x);tick(true)}
-  wsAt=okAt=Date.now();wsWait=1000;if(!wsT)wsT=setTimeout(()=>{wsT=0;if(src==='live')update()},500)};
- w.onclose=()=>{wsAt=0;setTimeout(stream,wsWait);wsWait=Math.min(wsWait*2,6e4)}}
+let wsAt=0,wsT=0;
+function live(i,x){if(src!=='live'||!raw.length)return;const L=raw.at(-1);if(!(x.c>0)||x.t<L.t)return;
+ if(x.t>L.t+M15)return tick(true);
+ if(x.t===L.t)raw[raw.length-1]=x;else{raw.push(x);tick(true)}
+ wsAt=okAt=Date.now();if(!wsT)wsT=setTimeout(()=>{wsT=0;if(src==='live')update()},250)}
 function parseCSV(txt){const o=[];for(const ln of txt.split(/\r?\n/)){const f=ln.trim().split(/[\t,;]/).map(x=>x.replace(/"/g,'').trim());let m=(f[0]||'').match(/^(\d{4})[.\-/](\d\d)[.\-/](\d\d)(?:[ T](\d\d):(\d\d))?/);if(!m)continue;let i=1,h=m[4],n=m[5];if(!h){const q=(f[1]||'').match(/^(\d\d):(\d\d)/);if(!q)continue;h=q[1];n=q[2];i=2}
   const v=f.slice(i,i+4).map(Number);if(v.length<4||v.some(x=>!(x>0)))continue;o.push({t:+new Date(+m[1],m[2]-1,+m[3],+h,+n),o:v[0],h:v[1],l:v[2],c:v[3]})}
  o.sort((a,b)=>a.t-b.t);return o.filter((x,i)=>!i||x.t!==o[i-1].t)}
@@ -179,10 +175,10 @@ function update(){if(!raw.length)return;
  const now=Date.now(),li=isLive()&&bars.at(-1).t+M15>now?bars.length-2:bars.length-1,b=bars[li],last=bars.at(-1);
  S=signal(bars,K,li);const stale=isLive()&&(!!merr||now-okAt>12e4),shut=isLive()&&closed(now),off_=stale||shut,q=opt();
  const s=off_?0:S.s;plan=null;
- $('warn').textContent=src==='sim'?'ข้อมูลจำลอง ห้ามใช้เทรดจริง: ต่อราคาสดไม่ได้ ระบบจะลองใหม่เองทุก 15 วินาที หรือเปิดไฟล์ CSV จาก MT5 ด้านล่าง':merr&&src==='mt5'?merr+' พักสัญญาณไว้ก่อน':shut?'':stale?(src==='mt5'?'ราคาใน MT5 ไม่ขยับ':'ขาดการเชื่อมต่อ')+' ราคาล่าสุดเมื่อ '+hm(okAt)+' พักสัญญาณไว้ก่อน':src==='csv'?'กำลังดูข้อมูลจากไฟล์ แท่งสุดท้าย '+tm(last.t)+' (ไม่ใช่ราคาสด)':'';
+ $('warn').textContent=src==='sim'?'ข้อมูลจำลอง ห้ามใช้เทรดจริง: ต่อราคาสดไม่ได้ ระบบจะลองใหม่เองทุก 5 วินาที หรือเปิดไฟล์ CSV จาก MT5 ด้านล่าง':merr&&src==='mt5'?merr+' พักสัญญาณไว้ก่อน':shut?'':stale?(src==='mt5'?'ราคาใน MT5 ไม่ขยับ':'ขาดการเชื่อมต่อ')+' ราคาล่าสุดเมื่อ '+hm(okAt)+' พักสัญญาณไว้ก่อน':src==='csv'?'กำลังดูข้อมูลจากไฟล์ แท่งสุดท้าย '+tm(last.t)+' (ไม่ใช่ราคาสด)':'';
  $('sig').textContent=shut?'ตลาดทองปิด':stale?'รอการเชื่อมต่อ':(s>0?'สัญญาณซื้อ':s<0?'สัญญาณขาย':'รอก่อน')+(src==='sim'?' (จำลอง)':'');
  $('px').textContent=p2(last.c)+' USD';
- $('note').textContent=shut&&src==='mt5'?'สัญญาณจะกลับมาเมื่อตลาดเปิด':shut?'PAXG ยังซื้อขายได้ตอนตลาด XAUUSD ปิด แต่ราคาอาจไม่ตรงตอนเปิด':S.flat?`ตลาดไม่มีทิศทางชัด (ADX ${K.adx[li].toFixed(0)} ต่ำกว่า 18)`:s?`คะแนน ${sg(S.score,0)} จาก 5 เมื่อปิดแท่ง ${hm(b.t+M15)}`:`คะแนน ${sg(S.score,0)||0} จาก 5 ต้องถึง +4 หรือ −4 จึงจะเป็นสัญญาณ`;
+ $('note').textContent=shut&&src==='mt5'?'สัญญาณจะกลับมาเมื่อตลาดเปิด':shut?'ราคาคริปโตของทองยังวิ่งตอนตลาด XAUUSD ปิด แต่อาจไม่ตรงตอนเปิด':S.flat?`ตลาดไม่มีทิศทางชัด (ADX ${K.adx[li].toFixed(0)} ต่ำกว่า 18)`:s?`คะแนน ${sg(S.score,0)} จาก 5 เมื่อปิดแท่ง ${hm(b.t+M15)}`:`คะแนน ${sg(S.score,0)||0} จาก 5 ต้องถึง +4 หรือ −4 จึงจะเป็นสัญญาณ`;
  if(s){const d=K.atr[li]*q.am;const e=src==='mt5'&&s>0?Q.ask:last.c;plan={s,e,sl:e-s*d,tp:e+s*d*q.rr}}
  $('plan').innerHTML=plan?dls([['เข้าแถว ๆ',p2(plan.e)],['SL',p2(plan.sl)],['TP',p2(plan.tp)]]):dls([['ATR (แกว่งต่อแท่ง)',p2(K.atr[li])],['ADX (แรงเทรนด์)',K.adx[li].toFixed(0)]]);
  $('use').disabled=!plan;
@@ -193,7 +189,7 @@ function update(){if(!raw.length)return;
  if(isLive()){const key=s?b.t+':'+s:'';if(lastSig!==null&&s&&s!==lastSig.s&&key!==lastSig.key)beep();lastSig={s,key}}
  $('ox').textContent=off?`กำลังปรับ ${sg(off)} USD`:'ยังไม่ได้ปรับราคา';$('ob').disabled=src!=='live';
  clock();draw();size()}
-function clock(){const n=Date.now(),l=Math.ceil((M15-n%M15)/1000);$('stat').textContent=src==='mt5'?`${merr?'หลุดจาก MT5':'MT5'} ${Q.symbol} · สเปรด ${(Q.ask-Q.bid).toFixed(2)} · แท่งปิดใน ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`:src==='live'?`${n-wsAt<1e4?'เรียลไทม์':'ราคาสด'} PAXG${off?' (ปรับแล้ว)':''} · แท่งปิดใน ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`:src==='sim'?'ข้อมูลจำลอง':src==='csv'?'ข้อมูลจากไฟล์':'กำลังโหลดราคา…'}
+function clock(){const n=Date.now(),l=Math.ceil((M15-n%M15)/1000);$('stat').textContent=src==='mt5'?`${merr?'หลุดจาก MT5':'MT5'} ${Q.symbol} · สเปรด ${(Q.ask-Q.bid).toFixed(2)} · แท่งปิดใน ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`:src==='live'?`${n-wsAt<1e4?'เรียลไทม์':'ราคาสด'} ${SRC.name}${off?' (ปรับแล้ว)':''} · แท่งปิดใน ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`:src==='sim'?'ข้อมูลจำลอง':src==='csv'?'ข้อมูลจากไฟล์':'กำลังโหลดราคา…'}
 let geo=null,hov=null;
 function draw(){if(!K)return;const el=$('ch'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
  const n=Math.min(view,bars.length),mx=bars.length-n;$('pan').max=mx;pan=Math.min(pan,mx);$('pan').value=pan;
@@ -247,13 +243,13 @@ $('log').onclick=()=>{const o=pos(),r=lots(o);if(r.err||!r.lot)return;J.unshift(
 $('jt').addEventListener('change',e=>{const j=J.find(j=>j.id===e.target.dataset.x);if(j){j.x=Math.max(0,parseFloat(e.target.value)||0);saveJ()}});
 $('jt').addEventListener('click',e=>{const i=J.findIndex(j=>j.id===e.target.dataset.d);if(i<0)return;const[j]=J.splice(i,1);saveJ();toast('ลบแล้ว',()=>{J.splice(i,0,j);saveJ()})});
 $('exp').onclick=()=>{if(!J.length)return toast('ยังไม่มีรายการให้ส่งออก');const c='\ufefftime,side,lot,entry,sl,tp,exit,pnl_usd\n'+J.map(j=>[new Date(j.t).toISOString(),j.s>0?'buy':'sell',j.lot,j.e,j.sl,j.tp||'',j.x||'',j.x?pl(j).toFixed(2):''].join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='gold-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$('ob').onclick=()=>{const v=num('bp');if(!(v>0)||src!=='live')return;const d=v-raw.at(-1).c;if(Math.abs(d)>raw.at(-1).c*.05)return toast('ต่างจากราคาสดเกิน 5% ตรวจตัวเลขอีกครั้ง');off=d;store.set('off',off);update()};
+$('ob').onclick=()=>{const v=num('bp');if(!(v>0)||src!=='live')return;const d=v-raw.at(-1).c;if(Math.abs(d)>raw.at(-1).c*.05)return toast('ต่างจากราคาสดเกิน 5% ตรวจตัวเลขอีกครั้ง');off=d;store.set('off',off);store.set('offSrc',SRC.name);update()};
 $('oz').onclick=()=>{off=0;store.set('off',0);$('bp').value='';update()};
 $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await f.arrayBuffer(),u=new Uint8Array(buf),o=parseCSV(new TextDecoder(u[0]===255&&u[1]===254?'utf-16le':'utf-8').decode(buf));e.target.value='';
  if(o.length<300)return toast(`อ่านได้ ${o.length} แท่ง ต้องมีอย่างน้อย 300`);const g=o.slice(1).map((x,i)=>x.t-o[i].t).sort((a,b)=>a-b)[o.length>>1];if(g!==M15)return toast('ไฟล์นี้ไม่ใช่กรอบ M15');gen++;raw=o.slice(-5000);src='csv';pan=0;update();scrollTo(0,0)};
 $('live').onclick=()=>{gen++;raw=[];src='';pan=0;lastSig=null;busy=false;$('stat').textContent='กำลังโหลดราคา…';tick()};
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
-jr();size();if(MT5)$('adj').hidden=true;tick();if(!MT5)stream();setInterval(tick,MT5?500:15000);setInterval(clock,1000);document.addEventListener('visibilitychange',()=>document.hidden||tick(true));
+jr();size();if(MT5)$('adj').hidden=true;tick();setInterval(tick,MT5?500:5000);setInterval(clock,1000);document.addEventListener('visibilitychange',()=>document.hidden||tick(true));
 window.G={calc,signal,backtest,lots,parseCSV,closed,sim};
 }
 </script></body></html>
